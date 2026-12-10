@@ -835,18 +835,7 @@
     }
 
     /**
-     * Переключение языка KZ / RU
-     */
-    function setLanguage(lang) {
-      if (lang === activeLang) return;
-      activeLang = lang;
-
-      document.getElementById("btn-kz").classList.toggle("active", lang === "kz");
-      document.getElementById("btn-ru").classList.toggle("active", lang === "ru");
-
-      renderPage(lang);
-    }
-
+     * Переключение языка KZ / 
     /**
      * Плавное появление и исчезновение элементов при прокрутке
      */
