@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="kk" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ұлттық салт-дәстүрлер</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-white: #FFFFFF;
+      --bg-soft: #F5F5F7;
+      --text-main: #1D1D1F;
+      --text-muted: #6E6E73;
+      --accent: #8C5A32;
+      --line: rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+      background-color: var(--bg-white);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    /* Фиксированная стеклянная шапка */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background-color: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-heading {
+      letter-spacing: -0.035em;
+      line-height: 1.04;
+    }
+
+    .section-heading {
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+
+    .editorial-band {
+      min-height: 92vh;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+    }
+
+    /* Плавное появление и исчезновение при скролле */
+    .reveal-node {
+      opacity: 0;
+      transform: translateY(24px);
+      transition:
+        opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+
+    .reveal-node.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-node.is-above {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+
+    .delay-1 { transition-delay: 0.06s; }
+    .delay-2 { transition-delay: 0.14s; }
+    .delay-3 { transition-delay: 0.22s; }
+
+    /* Вариант 1: Одиночный крупный квадрат 1:1 */
+    .photo-single {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      aspect-ratio: 1 / 1;
+      border-radius: 22px;
+      overflow: hidden;
+      background-color: var(--bg-soft);
+      box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Вариант 2: Композиция из 2 квадратных фотографий 1:1 внахлёст */
+    .photo-duo {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 0 26px 26px 0;
+    }
+
+    .photo-duo.flip {
+      padding: 0 0 26px 26px;
+    }
+
+    .photo-duo .frame-primary {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 22px;
+      overflow: hidden;
+      background-color: var(--bg-soft);
+      box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.12);
+    }
+
+    .photo-duo .frame-secondary {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 42%;
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      overflow: hidden;
+      background-color: #EAEAEF;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 18px 36px -10px rgba(0, 0, 0, 0.18);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .photo-duo.flip .frame-secondary {
+      right: auto;
+      left: 0;
+    }
+
+    .photo-duo:hover .frame-secondary {
+      transform: translateY(-4px);
+    }
+
+    /* Вариант 3: Композиция из 3 квадратных фотографий 1:1 */
+    .photo-trio {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 20px 24px 28px 20px;
+    }
+
+    .photo-trio.flip {
+      padding: 20px 20px 28px 24px;
+    }
+
+    .photo-trio .frame-primary {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 22px;
+      overflow: hidden;
+      background-color: var(--bg-soft);
+      box-shadow: 0 22px 46px -16px rgba(0, 0, 0, 0.13);
+    }
+
+    .photo-trio .frame-top {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 33%;
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      overflow: hidden;
+      background-color: #EAEAEF;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.16);
+      z-index: 2;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .photo-trio .frame-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 37%;
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      overflow: hidden;
+      background-color: #EAEAEF;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 18px 34px -8px rgba(0, 0, 0, 0.18);
+      z-index: 3;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .photo-trio.flip .frame-top {
+      right: auto;
+      left: 0;
+    }
+
+    .photo-trio.flip .frame-bottom {
+      left: auto;
+      right: 0;
+    }
+
+    .photo-trio:hover .frame-top {
+      transform: translateY(-3px);
+    }
+
+    .photo-trio:hover .frame-bottom {
+      transform: translateY(3px);
+    }
+
+    .photo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .photo-single:hover .photo-img,
+    .frame-primary:hover .photo-img {
+      transform: scale(1.025);
+    }
+
+    /* Аккуратный слот 1:1 до загрузки фотографий в репозиторий GitHub */
+    .photo-placeholder {
+      width: 100%;
+      height: 100%;
+      background-color: #F2F2F5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      color: #98989F;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    /* Переключатель языка KZ / RU */
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .lang-btn {
+      background: none;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .lang-btn.active {
+      color: var(--text-main);
+      background-color: rgba(0, 0, 0, 0.06);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Фиксированная стеклянная шапка -->
+  <header class="site-header">
+    <div class="max-w-6xl mx-auto px-6 sm:px-10 h-14 flex items-center justify-between">
+      <a href="#top" id="header-title" class="text-[15px] sm:text-[17px] font-semibold tracking-[-0.02em] text-[#1D1D1F] no-underline">
+        Ұлттық салт-дәстүрлер
+      </a>
+
+      <div class="lang-switch" role="group" aria-label="Тілді таңдау / Выбор языка">
+        <button id="btn-kz" type="button" class="lang-btn active" onclick="setLanguage('kz')">KZ</button>
+        <span class="text-black/20 select-none">|</span>
+        <button id="btn-ru" type="button" class="lang-btn" onclick="setLanguage('ru')">RU</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 10 полноэкранных разделов -->
+  <main id="page-content"></main>
+
+  <!-- Компактный футер на казахском языке -->
+  <footer class="bg-[#1D1D1F] text-[#F5F5F7] border-t border-white/10">
+    <div class="max-w-6xl mx-auto px-6 sm:px-10 py-8 sm:py-10">
+      <p class="text-[13px] sm:text-sm font-medium text-white/90 mb-4">
+        10 «В» сынып оқушыларының қазақ тілі пәнінен жобасы:
+      </p>
+      <ol class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-2 text-xs sm:text-[13px] text-[#A1A1A6]">
+        <li class="border-b border-white/10 pb-1">1.</li>
+        <li class="border-b border-white/10 pb-1">2.</li>
+        <li class="border-b border-white/10 pb-1">3.</li>
+        <li class="border-b border-white/10 pb-1">4.</li>
+        <li class="border-b border-white/10 pb-1">5.</li>
+        <li class="border-b border-white/10 pb-1">6.</li>
+        <li class="border-b border-white/10 pb-1">7.</li>
+        <li class="border-b border-white/10 pb-1">8.</li>
+      </ol>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * ==========================================================================
+     * ПУТИ К ФОТОГРАФИЯМ ДЛЯ GITHUB РЕПОЗИТОРИЯ
+     * Замените значения ниже на имена ваших квадратных (1:1) изображений в папке img/
+     * ==========================================================================
+     */
+    const SITE_IMAGES = {
+      // Раздел 1: Титульный (1 фото)
+      heroMain: "img/hero.jpg",
+
+      // Раздел 2: Бесікке салу (1 фото)
+      besikMain: "img/besik.jpg",
+
+      // Раздел 3: Тұсау кесу (2 фото)
+      tusauMain: "img/tusau-1.jpg",
+      tusauSub1: "img/tusau-2.jpg",
+
+      // Раздел 4: Қыз ұзату (3 фото)
+      uzatuMain: "img/uzatu-1.jpg",
+      uzatuSub1: "img/uzatu-2.jpg",
+      uzatuSub2: "img/uzatu-3.jpg",
+
+      // Раздел 5: Беташар (2 фото)
+      betasharMain: "img/betashar-1.jpg",
+      betasharSub1: "img/betashar-2.jpg",
+
+      // Раздел 6: Қонақасы (1 фото)
+      konakasyMain: "img/konakasy.jpg",
+
+      // Раздел 7: Шашу (2 фото)
+      shashuMain: "img/shashu-1.jpg",
+      shashuSub1: "img/shashu-2.jpg",
+
+      // Раздел 8: Сүйінші (1 фото)
+      suyinshiMain: "img/suyinshi.jpg",
+
+      // Раздел 9: Наурыз мейрамы (3 фото)
+      nauryzMain: "img/nauryz-1.jpg",
+      nauryzSub1: "img/nauryz-2.jpg",
+      nauryzSub2: "img/nauryz-3.jpg",
+
+      // Раздел 10: Заключение (1 фото)
+      conclusionMain: "img/conclusion.jpg"
+    };
+
+    const TEXT_DATA = {
+      kz: {
+        headerTitle: "Ұлттық салт-дәстүрлер",
+        hero: {
+          kicker: "",
+          title: "Ұлттық салт-дәстүрлер",
+          lead: "Қазақтың ұлттық салт-дәстүрлері: ұрпақтан-ұрпаққа беріліп келе жатқан әдет-ғұрыптар, рәсімдер мен мәдени құндылықтар. Олар көшпелі өмір салтының, отбасылық қарым-қатынастардың және қазақ халқының дүниетанымының негізінде қалыптасқан.",
+          values: [
+            "Үлкендерді құрметтеу",
+            "Қонақжайлылық",
+            "Отбасы мен балаларға қамқорлық",
+            "Өзара көмек",
+            "Ұлттық мәдениетті құрметтеу",
+            "Халықтың бірлігі"
+          ],
+          photos: [SITE_IMAGES.heroMain]
+        },
+        traditions: [
+          {
+            category: "Отбасылық және бала тәрбиесі дәстүрлері",
+            title: "Бесікке салу",
+            lead: "Жаңа туған сәбиді қазақтың дәстүрлі бесігіне бөлеу рәсімі.",
+            body: "Бұл рәсім сәбиге деген ерекше қамқорлықты, оның денсаулығы мен аман-есен өсіп-жетілуін тілеуді білдіреді. Ұрпақ тәрбиесінің бастауы саналатын бесікке бөлеу дәстүрі отбасының мейірімін, сәбидің тыныш ұйқысы мен жарқын болашағына деген игі ниетті бейнелейді.",
+            details: [
+              "Шілдехана мен Қырқынан шығару ғұрыптарымен тығыз байланысты",
+              "Баланың денсаулығы мен отбасылық берекенің нышаны"
+            ],
+            photos: [SITE_IMAGES.besikMain]
+          },
+          {
+            category: "",
+            title: "Тұсау кесу",
+            lead: "Бала алғаш қадам баса бастағанда жасалатын ежелгі салт-дәстүр.",
+            body: "Баланың екі аяғына ақ және қара түсті ала жіп байланып, оны сыйлы, ақылды әрі жолы ашық адам кеседі. Ала жіп өмірдегі жақсылық пен жамандықты ажыратып, әрқашан адал болуды білдіреді. Жіп кесілгеннен кейін туыстары мен қонақтар баланың қадамы нық, өмір жолы ашық болсын деп ақ батасын береді.",
+            details: [
+              "Ала жіп: өмірде ақ пен қараны ажыратып, адал болудың белгісі",
+              "Тілек: денсаулығы мықты, қадамы нық, еңбекқор азамат болу"
+            ],
+            photos: [SITE_IMAGES.tusauMain, SITE_IMAGES.tusauSub1]
+          },
+          {
+            category: "",
+            title: "Қыз ұзату",
+            lead: "Қызды тұрмысқа шығар алдында ата-анасының үйінен салтанатты түрде шығарып салу рәсімі.",
+            body: "Мерекеге туыстары, жақындары мен отбасы достары жиналып, қызды құттықтап, ақ батасын береді. Бұл рәсімде дәстүрлі әндер айтылып, жылы тілектер арналады және қыздың ата-анасымен, туған шаңырағымен қоштасуы ерекше орын алады. Ол өмірдің жаңа кезеңінің басталуын және отбасылық құндылықтарды сақтауды білдіреді.",
+            details: [
+              "Құда түсу рәсімінен кейінгі маңызды отбасылық кезең",
+              "Ата-анаға деген құрмет пен жаңа өмірге ақ тілек"
+            ],
+            photos: [SITE_IMAGES.uzatuMain, SITE_IMAGES.uzatuSub1, SITE_IMAGES.uzatuSub2]
+          },
+          {
+            category: "",
+            title: "Беташар",
+            lead: "Жас келіннің жүзін ашып, оны күйеуінің туыстарымен таныстыратын салтанатты рәсім.",
+            body: "Рәсім барысында жыршы әулеттің үлкендері мен туыстарын таныстырады, ал жас келін оларға иіліп сәлем салып, құрмет көрсетеді. 2024 жылы беташар рәсімі ЮНЕСКО-ның Адамзаттың материалдық емес мәдени мұрасының репрезентативтік тізіміне енгізілді.",
+            details: [
+              "Жаңа әулетпен танысу және үлкендерге құрмет көрсету",
+              "2024 жылы ЮНЕСКО-ның мәдени мұра тізіміне енді"
+            ],
+            photos: [SITE_IMAGES.betasharMain, SITE_IMAGES.betasharSub1]
+          },
+          {
+            category: "",
+            title: "Қонақасы",
+            lead: "Үйге келген кез келген жолаушыға немесе қонаққа тегін әрі зор құрметпен берілетін дәм.",
+            body: "Ежелгі қазақ даласында үй иесі қонақты жылы қарсы алып, барын алдына тосуды басты борышы санаған, сондай-ақ қонақтан ән немесе күй сұрайтын «қонақкәде» салты болған. Қонақтың дәрежесіне қарай қонақасының төрт түрі бөлінген.",
+            details: [
+              "Арнайы қонақ (арнайы іздеп келген сыйлы мейман) және Құдайы қонақ (жолаушы)",
+              "Қыдырма қонақ (ауыл ішінде қыдырып жүрген мейман) және Қылғыма қонақ"
+            ],
+            photos: [SITE_IMAGES.konakasyMain]
+          },
+          {
+            category: "",
+            title: "Шашу",
+            lead: "Қуанышты оқиғалар кезінде жиналған адамдарға кәмпит, тәттілер мен тиындар шашу рәсімі.",
+            body: "Бұл дәстүр көбінесе үйлену тойында, жас келін түскенде немесе сәби дүниеге келгенде өткізіледі. Балалар мен қонақтар тәттілерді қуана жинап, мерекенің көңіл күйі одан әрі көтеріледі. Шашу қуаныштың, молшылық пен отбасылық берекенің белгісі.",
+            details: [
+              "Бақытты сәттерді жақын адамдармен бөлісу дәстүрі",
+              "Қонақжайлылық пен мейірімділіктің айқын көрінісі"
+            ],
+            photos: [SITE_IMAGES.shashuMain, SITE_IMAGES.shashuSub1]
+          },
+          {
+            category: "",
+            title: "Сүйінші",
+            lead: "Қуанышты хабарды бірінші болып жеткізген адамға берілетін құнды сыйлық.",
+            body: "Хабар жеткізуші сөзін «Сүйінші!» деп бастайды, ал үй иесі ризашылық ретінде сый-сияпат ұсынады. Көшпелі өмірде ауылдар арасындағы жақсы жаңалық ерекше бағаланған. Бүгінде де сәби туғанда, тойда, оқуға түскенде немесе баспана алғанда бұл дәстүр кеңінен сақталған.",
+            details: [
+              "Асар, Көрімдік және Жылу жинаумен қатар ел бірлігін нығайтқан",
+              "Бүгінгі күні де қуанышты жаңалықпен бөлісудің жылы салты"
+            ],
+            photos: [SITE_IMAGES.suyinshiMain]
+          },
+          {
+            category: "",
+            title: "Наурыз мейрамы",
+            lead: "22 наурызда көктемгі күн мен түннің теңелу күні атап өтілетін жаңару мен бірлік мейрамы.",
+            body: "Шығыс күнтізбесі бойынша жаңа жылдың басталуында 7 түрлі дәмнен (су, ет, тұз, май, ұн, жарма, сүт) молшылық белгісі Наурыз көже әзірленеді. Сонымен қатар үлкендерге сәлем беріп, ренішті кешіретін Көрісу (Амал мерекесі), ақсақалдардың Бата беруі және жастардың Алтыбақан ойын-сауығы өткізіледі.",
+            details: [
+              "Наурыз көже (7 түрлі дәм) және Көрісу / Амал мерекесі",
+              "Ақсақалдардың Бата беруі мен мерекелік Алтыбақан"
+            ],
+            photos: [SITE_IMAGES.nauryzMain, SITE_IMAGES.nauryzSub1, SITE_IMAGES.nauryzSub2]
+          }
+        ],
+        conclusion: {
+          kicker: "",
+          title: "Ұлттық дәстүрлердің маңызы",
+          lead: "Ұлттық салт-дәстүрлер: тарихтың бір бөлігі ғана емес, қазіргі қазақ мәдениетінің де маңызды бөлігі.",
+          functions: [
+            {
+              name: "Мәдениет пен тарихты сақтау:",
+              text: "халықтың тарихы, тілі және өмір салты туралы білімді ұрпаққа жеткізеді."
+            },
+            {
+              name: "Жастарды тәрбиелеу:",
+              text: "үлкенді сыйлауға, кішіге қамқор болуға және жауапкершілікке үйретеді."
+            },
+            {
+              name: "Адамдарды бірлікке шақыру:",
+              text: "отбасылық мерекелер мен рәсімдер қоғамдағы ынтымақты нығайтады."
+            },
+            {
+              name: "Адамгершілік құндылықтар:",
+              text: "мейірімділік, қонақжайлылық пен өзара көмекті қалыптастырады."
+            },
+            {
+              name: "Ұрпақтар сабақтастығы:",
+              text: "ұлттық құндылықтарды сақтап, келесі ұрпаққа аманат етуге мүмкіндік береді."
+            }
+          ],
+          sourcesTitle: "Ақпарат көздері:",
+          sources: [
+            "Қазақстан мәдениеті (gov.kz ресми порталы)",
+            "Салт-дәстүрлер (Abai Institute)",
+            "Қазақстан Республикасының Ұлттық музейі",
+            "ҚР Президенті жанындағы Орталық коммуникациялар қызметі"
+          ],
+          photos: [SITE_IMAGES.conclusionMain]
+        }
+      },
+      ru: {
+        headerTitle: "Национальные Традиции",
+        hero: {
+          kicker: "Культурное наследие казахского народа",
+          title: "Национальные традиции и обычаи казахского народа",
+          lead: "Казахские национальные традиции и обычаи: это передающиеся из поколения в поколение обряды, правила поведения и культурные ценности. Они формировались веками на основе кочевого образа жизни, семейных отношений и мировоззрения казахского народа.",
+          values: [
+            "Уважение к старшим",
+            "Гостеприимство",
+            "Забота о семье и детях",
+            "Взаимопомощь",
+            "Уважение к национальной культуре",
+            "Единство народа"
+          ],
+          photos: [SITE_IMAGES.heroMain]
+        },
+        traditions: [
+          {
+            category: "Семейные и детские традиции",
+            title: "Бесікке салу",
+            lead: "Обряд укладывания новорождённого младенца в традиционную казахскую колыбель бесік.",
+            body: "Этот обряд символизирует особую заботу о ребёнке, пожелание ему крепкого здоровья и благополучного взросления. Являясь истоком воспитания, традиция укладывания в колыбель отражает тепло семейного очага и добрые надежды на светлое будущее малыша.",
+            details: [
+              "Тесно связан с обрядами Шілдехана и Қырқынан шығару",
+              "Символ здоровья ребёнка и семейного благополучия"
+            ],
+            photos: [SITE_IMAGES.besikMain]
+          },
+          {
+            category: "Семейные и детские традиции",
+            title: "Тұсау кесу",
+            lead: "Древний казахский обычай, проводимый, когда ребёнок начинает делать первые шаги.",
+            body: "Ножки малыша перевязывают пёстрой нитью из белого и чёрного цветов (ала жіп), а перерезает её уважаемый, мудрый человек с открытой жизненной дорогой. Чёрно-белая нить символизирует умение отличать добро от зла и всегда оставаться честным, после чего старшие дают ребёнку благословение.",
+            details: [
+              "Ала жіп: символ умения различать белое и чёрное, жить по совести",
+              "Пожелание твёрдого шага, открытого пути и трудолюбия"
+            ],
+            photos: [SITE_IMAGES.tusauMain, SITE_IMAGES.tusauSub1]
+          },
+          {
+            category: "Свадебные традиции",
+            title: "Қыз ұзату",
+            lead: "Торжественные проводы девушки из родительского дома перед вступлением в брак.",
+            body: "На праздник собираются родственники и близкие семьи, чтобы поздравить невесту, дать ей благословение и пожелать счастья, любви и достатка. Особое место занимают традиционные прощальные песни, тёплые напутствия и прощание девушки с отчим домом, символизирующее начало нового этапа жизни.",
+            details: [
+              "Важный семейный этап после обряда сватовства Құда түсу",
+              "Уважение к родителям и сохранение семейных ценностей"
+            ],
+            photos: [SITE_IMAGES.uzatuMain, SITE_IMAGES.uzatuSub1, SITE_IMAGES.uzatuSub2]
+          },
+          {
+            category: "Свадебные традиции",
+            title: "Беташар",
+            lead: "Торжественный свадебный обряд открытия лица невесты и знакомства с роднёй жениха.",
+            body: "Во время церемонии сказитель представляет невесте старших и родственников новой семьи, а она приветствует каждого поклоном в знак уважения. В 2024 году обряд беташар был включён в Репрезентативный список нематериального культурного наследия человечества ЮНЕСКО.",
+            details: [
+              "Знакомство с родом жениха и знак почтения к старшим",
+              "Включён в список культурного наследия ЮНЕСКО в 2024 году"
+            ],
+            photos: [SITE_IMAGES.betasharMain, SITE_IMAGES.betasharSub1]
+          },
+          {
+            category: "Традиции гостеприимства",
+            title: "Қонақасы",
+            lead: "Угощение и приём с высоким почётом любого путника или гостя, вошедшего в дом.",
+            body: "В казахской степи хозяин считал своим священным долгом радушно встретить гостя и подать лучшее угощение, а также существовал обычай қонақкәде с просьбой спеть песню или сыграть на домбре. В зависимости от статуса гостя различали четыре вида приёма.",
+            details: [
+              "Арнайы қонақ (специально приехавший почётный гость) и Құдайы қонақ (случайный путник)",
+              "Қыдырма қонақ (гость, заглянувший по соседству) и Қылғыма қонақ"
+            ],
+            photos: [SITE_IMAGES.konakasyMain]
+          },
+          {
+            category: "Традиции гостеприимства",
+            title: "Шашу",
+            lead: "Обычай осыпать собравшихся конфетами, сладостями и монетами во время радостных событий.",
+            body: "Этот обряд проводят на свадьбах, при встрече молодой невесты (келін) или в честь рождения ребёнка. Дети и гости с радостью собирают угощения, что создаёт особую праздничную атмосферу. Шашу символизирует радость, изобилие и пожелание семейного благополучия.",
+            details: [
+              "Традиция разделять счастливые мгновения с близкими людьми",
+              "Яркое проявление гостеприимства и доброжелательности"
+            ],
+            photos: [SITE_IMAGES.shashuMain, SITE_IMAGES.shashuSub1]
+          },
+          {
+            category: "Традиции взаимопомощи и единства",
+            title: "Сүйінші",
+            lead: "Ценный подарок человеку, который первым принёс в дом радостную весть.",
+            body: "Вестник начинает речь со слова «Сүйінші!», а хозяева в знак благодарности одаривают его подарком. В условиях кочевой жизни хорошие новости между аулами ценились особенно высоко. Обычай жив и сегодня при рождении ребёнка, свадьбе, поступлении в университет или покупке дома.",
+            details: [
+              "Наряду с Асар, Көрімдік и Жылу жинау укреплял единство общества",
+              "Сохраняется в наши дни как тёплая традиция делиться радостью"
+            ],
+            photos: [SITE_IMAGES.suyinshiMain]
+          },
+          {
+            category: "Национальные праздники и традиции",
+            title: "Наурыз мейрамы",
+            lead: "Главный праздник весеннего обновления, единства и благополучия 22 марта.",
+            body: "В день весеннего равноденствия готовят праздничное блюдо Наурыз көже из 7 ингредиентов (вода, мясо, соль, масло, мука, крупа, молоко) как символ достатка. Праздник объединяет обычай приветствия и примирения Көрісу (Амал мерекесі), благословение аксакалов Бата беру и молодёжные игры у качелей Алтыбақан.",
+            details: [
+              "Наурыз көже из 7 ингредиентов и обряд Көрісу / Амал мерекесі",
+              "Благословение старших Бата беру и праздничный Алтыбақан"
+            ],
+            photos: [SITE_IMAGES.nauryzMain, SITE_IMAGES.nauryzSub1, SITE_IMAGES.nauryzSub2]
+          }
+        ],
+        conclusion: {
+          kicker: "Заключение",
+          title: "Значение национальных традиций",
+          lead: "Национальные традиции и обычаи: это не только часть истории, но и важная опора современной казахской культуры.",
+          functions: [
+            {
+              name: "Сохранение культуры и истории:",
+              text: "передают знания об истории, языке и образе жизни народа."
+            },
+            {
+              name: "Воспитание молодёжи:",
+              text: "учат уважать старших, заботиться о младших и быть ответственными."
+            },
+            {
+              name: "Единство людей:",
+              text: "семейные праздники и обряды укрепляют согласие в обществе."
+            },
+            {
+              name: "Нравственные ценности:",
+              text: "формируют доброту, гостеприимство и готовность к взаимопомощи."
+            },
+            {
+              name: "Связь поколений:",
+              text: "позволяют бережно хранить культурное наследие и передавать его детям."
+            }
+          ],
+          sourcesTitle: "Источники информации:",
+          sources: [
+            "Культура Казахстана (официальный портал gov.kz)",
+            "Традиции и обычаи (Abai Institute)",
+            "Национальный музей Республики Казахстан",
+            "Служба центральных коммуникаций при Президенте РК"
+          ],
+          photos: [SITE_IMAGES.conclusionMain]
+        }
+      }
+    };
+
+    let activeLang = "kz";
+    let observerInstance = null;
+
+    /**
+     * Генерация фотокомпозиции 1:1 (1, 2 или 3 кадра)
+     */
+    function renderPhotoGroup(photos, altTitle, isFlipped = false) {
+      const makeImg = (src) => `
+        <img
+          src="${src}"
+          alt="${altTitle}"
+          class="photo-img"
+          loading="lazy"
+          onerror="this.parentElement.innerHTML='<div class=\\'photo-placeholder\\'>${src}</div>'"
+        />
+      `;
+
+      if (photos.length === 1) {
+        return `
+          <div class="photo-single">
+            ${makeImg(photos[0])}
+          </div>
+        `;
+      }
+
+      if (photos.length === 2) {
+        return `
+          <div class="photo-duo ${isFlipped ? "flip" : ""}">
+            <div class="frame-primary">
+              ${makeImg(photos[0])}
+            </div>
+            <div class="frame-secondary">
+              ${makeImg(photos[1])}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="photo-trio ${isFlipped ? "flip" : ""}">
+          <div class="frame-top">
+            ${makeImg(photos[1])}
+          </div>
+          <div class="frame-primary">
+            ${makeImg(photos[0])}
+          </div>
+          <div class="frame-bottom">
+            ${makeImg(photos[2])}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Отрисовка всех 10 разделов страницы
+     */
+    function renderPage(lang) {
+      const content = TEXT_DATA[lang];
+      const mainEl = document.getElementById("page-content");
+      const headerTitleEl = document.getElementById("header-title");
+
+      headerTitleEl.textContent = content.headerTitle;
+      document.documentElement.lang = lang === "kz" ? "kk" : "ru";
+
+      let html = "";
+
+      // Раздел 1: Титульный
+      html += `
+        <section id="top" class="editorial-band bg-white pt-24 pb-16 sm:pt-28 sm:pb-20 px-6 sm:px-10">
+          <div class="max-w-6xl mx-auto w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+              <div class="lg:col-span-7">
+                <p class="reveal-node text-xs font-semibold uppercase tracking-[0.08em] text-[#8C5A32] mb-4">
+                  ${content.hero.kicker}
+                </p>
+                <h1 class="reveal-node delay-1 hero-heading text-4xl sm:text-6xl lg:text-[62px] font-bold text-[#1D1D1F] mb-6">
+                  ${content.hero.title}
+                </h1>
+                <p class="reveal-node delay-2 text-base sm:text-[18px] leading-[1.65] text-[#6E6E73] max-w-2xl mb-8">
+                  ${content.hero.lead}
+                </p>
+                <ul class="reveal-node delay-3 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2.5 text-sm sm:text-[15px] font-medium text-[#1D1D1F] border-t border-black/10 pt-6 max-w-xl">
+                  ${content.hero.values
+                    .map(
+                      (val) => `
+                        <li class="flex items-center gap-2.5">
+                          <span class="w-1.5 h-1.5 rounded-full bg-[#8C5A32] shrink-0"></span>
+                          <span>${val}</span>
+                        </li>
+                      `
+                    )
+                    .join("")}
+                </ul>
+              </div>
+
+              <div class="lg:col-span-5 reveal-node delay-2">
+                ${renderPhotoGroup(content.hero.photos, content.hero.title, false)}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+
+      // Разделы 2-9: Восемь традиций и обычаев
+      content.traditions.forEach((item, idx) => {
+        const isEven = idx % 2 === 1;
+        const sectionBg = isEven ? "bg-white" : "bg-[#F5F5F7]";
+
+        html += `
+          <section class="editorial-band ${sectionBg} py-20 sm:py-24 px-6 sm:px-10">
+            <div class="max-w-6xl mx-auto w-full">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                
+                <div class="lg:col-span-6 ${isEven ? "lg:order-2" : "lg:order-1"} reveal-node">
+                  ${renderPhotoGroup(item.photos, item.title, isEven)}
+                </div>
+
+                <div class="lg:col-span-6 ${isEven ? "lg:order-1" : "lg:order-2"}">
+                  <p class="reveal-node text-xs font-semibold uppercase tracking-[0.08em] text-[#8C5A32] mb-3">
+                    ${item.category}
+                  </p>
+                  <h2 class="reveal-node delay-1 section-heading text-3xl sm:text-5xl font-bold text-[#1D1D1F] mb-5">
+                    ${item.title}
+                  </h2>
+                  <p class="reveal-node delay-2 text-lg sm:text-[20px] font-medium leading-[1.45] text-[#1D1D1F] mb-4">
+                    ${item.lead}
+                  </p>
+                  <p class="reveal-node delay-3 text-base sm:text-[17px] leading-[1.68] text-[#6E6E73] mb-6">
+                    ${item.body}
+                  </p>
+                  <ul class="reveal-node delay-3 space-y-2 border-t border-black/10 pt-4 text-xs sm:text-[14px] text-[#1D1D1F]/85">
+                    ${item.details
+                      .map(
+                        (detail) => `
+                          <li class="flex items-start gap-2.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#8C5A32] mt-2 shrink-0"></span>
+                            <span>${detail}</span>
+                          </li>
+                        `
+                      )
+                      .join("")}
+                  </ul>
+                </div>
+
+              </div>
+            </div>
+          </section>
+        `;
+      });
+
+      // Раздел 10: Заключение
+      html += `
+        <section class="editorial-band bg-[#F5F5F7] py-20 sm:py-24 px-6 sm:px-10">
+          <div class="max-w-6xl mx-auto w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+              
+              <div class="lg:col-span-7">
+                <p class="reveal-node text-xs font-semibold uppercase tracking-[0.08em] text-[#8C5A32] mb-3">
+                  ${content.conclusion.kicker}
+                </p>
+                <h2 class="reveal-node delay-1 section-heading text-3xl sm:text-5xl font-bold text-[#1D1D1F] mb-5">
+                  ${content.conclusion.title}
+                </h2>
+                <p class="reveal-node delay-2 text-lg sm:text-[19px] leading-[1.55] text-[#1D1D1F] font-medium mb-7">
+                  ${content.conclusion.lead}
+                </p>
+
+                <ul class="reveal-node delay-2 space-y-3 text-sm sm:text-[16px] leading-[1.6] text-[#6E6E73] mb-8">
+                  ${content.conclusion.functions
+                    .map(
+                      (fn) => `
+                        <li>
+                          <strong class="font-semibold text-[#1D1D1F]">${fn.name}</strong> ${fn.text}
+                        </li>
+                      `
+                    )
+                    .join("")}
+                </ul>
+
+                <div class="reveal-node delay-3 pt-5 border-t border-black/10 text-xs sm:text-[13px] text-[#6E6E73]">
+                  <span class="font-semibold text-[#1D1D1F] mr-2">${content.conclusion.sourcesTitle}</span>
+                  <span>${content.conclusion.sources.join(" • ")}</span>
+                </div>
+              </div>
+
+              <div class="lg:col-span-5 reveal-node delay-2">
+                ${renderPhotoGroup(content.conclusion.photos, content.conclusion.title, false)}
+              </div>
+
+            </div>
+          </div>
+        </section>
+      `;
+
+      mainEl.innerHTML = html;
+      initScrollObserver();
+    }
+
+    /**
+     * Переключение языка KZ / RU
+     */
+    function setLanguage(lang) {
+      if (lang === activeLang) return;
+      activeLang = lang;
+
+      document.getElementById("btn-kz").classList.toggle("active", lang === "kz");
+      document.getElementById("btn-ru").classList.toggle("active", lang === "ru");
+
+      renderPage(lang);
+    }
+
+    /**
+     * Плавное появление и исчезновение элементов при прокрутке
+     */
+    function initScrollObserver() {
+      if (observerInstance) {
+        observerInstance.disconnect();
+      }
+
+      const nodes = document.querySelectorAll(".reveal-node");
+
+      observerInstance = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.remove("is-above");
+              entry.target.classList.add("is-visible");
+            } else if (entry.target.classList.contains("is-visible")) {
+              entry.target.classList.remove("is-visible");
+              if (entry.boundingClientRect.top < 0) {
+                entry.target.classList.add("is-above");
+              }
+            }
+          });
+        },
+        {
+          threshold: 0.14,
+          rootMargin: "0px 0px -30px 0px"
+        }
+      );
+
+      nodes.forEach((node) => observerInstance.observe(node));
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderPage("kz");
+    });
+  </script>
+</body>
+</html>
