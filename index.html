@@ -642,15 +642,16 @@
      * Генерация фотокомпозиции 1:1 (1, 2 или 3 кадра)
      */
     function renderPhotoGroup(photos, altTitle, isFlipped = false) {
-      const makeImg = (src) => `
-        <img
-          src="${src}"
-          alt="${altTitle}"
-          class="photo-img"
-          loading="lazy"
-          onerror="this.parentElement.innerHTML='<div class=\\'photo-placeholder\\'>${src}</div>'"
-        />
-      `;
+  const makeImg = (src) => `
+    <img
+      src="${src}"
+      alt="${altTitle}"
+      class="photo-img"
+      loading="lazy"
+      onerror="this.parentElement.innerHTML = '<div class=\\'photo-placeholder\\'>' + this.getAttribute('src') + '</div>'"
+    />
+  `;
+
 
       if (photos.length === 1) {
         return `
